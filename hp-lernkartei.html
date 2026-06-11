@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fafdf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161b17" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,27 +15,30 @@
 <title>HP-Lernkartei – Notizen &amp; Karteikarten für die Heilpraktikerausbildung</title>
 <style>
   :root{
-    --bg:#ffffff; --bg2:#f6f7f9; --card:#ffffff; --hover:#ececf0; --hover2:#fafafa;
-    --border:#e5e7eb; --text:#1f2937; --muted:#6b7280;
-    --accent:#3b6ef6; --accent-soft:#e8eefe; --green:#16a34a; --green-soft:#e7f6ec;
-    --orange:#ea8c00; --orange-soft:#fdf2dd; --red:#dc2626; --red-soft:#fdeaea;
-    --cloze:#fff3c4; --radius:10px; --shadow:0 8px 28px rgba(16,24,40,.07);
+    --bg:#fafdf9; --bg2:#f0f6ee; --card:#ffffff; --hover:#e6efe4; --hover2:#f5faf4;
+    --border:#dde8db; --text:#2b392f; --muted:#6d7f72;
+    --accent:#4e8d68; --accent-soft:#e2f1e5; --green:#3d8455; --green-soft:#e3f3e7;
+    --teal:#34786e; --teal-soft:#dff0ed;
+    --orange:#a8732f; --orange-soft:#f7eddb; --red:#a14b3f; --red-soft:#f9e8e5;
+    --cloze:#f6efd3; --radius:10px; --shadow:0 8px 28px rgba(26,46,32,.08);
     --topbar-h:52px; --bottomnav-h:58px;
   }
   :root[data-theme="dark"]{
-    --bg:#15171c; --bg2:#1d2027; --card:#1d2027; --hover:#272b34; --hover2:#1a1d23;
-    --border:#2e323c; --text:#e6e8ee; --muted:#99a0ac;
-    --accent:#6d8df7; --accent-soft:#273350; --green:#3fc873; --green-soft:#1d3327;
-    --orange:#f0a32f; --orange-soft:#3a2f1a; --red:#f06560; --red-soft:#3a2022;
-    --cloze:#54491f; --shadow:0 8px 28px rgba(0,0,0,.45);
+    --bg:#161b17; --bg2:#1d2520; --card:#1d2520; --hover:#28332b; --hover2:#1a211c;
+    --border:#313d34; --text:#e3eae3; --muted:#9cab9f;
+    --accent:#8cc6a2; --accent-soft:#27392d; --green:#97cca5; --green-soft:#243826;
+    --teal:#8cc9bf; --teal-soft:#213632;
+    --orange:#e6b97a; --orange-soft:#3b3122; --red:#eca395; --red-soft:#3d2723;
+    --cloze:#4d4526; --shadow:0 8px 28px rgba(0,0,0,.45);
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]):not([data-theme="dark"]){
-      --bg:#15171c; --bg2:#1d2027; --card:#1d2027; --hover:#272b34; --hover2:#1a1d23;
-      --border:#2e323c; --text:#e6e8ee; --muted:#99a0ac;
-      --accent:#6d8df7; --accent-soft:#273350; --green:#3fc873; --green-soft:#1d3327;
-      --orange:#f0a32f; --orange-soft:#3a2f1a; --red:#f06560; --red-soft:#3a2022;
-      --cloze:#54491f; --shadow:0 8px 28px rgba(0,0,0,.45);
+      --bg:#161b17; --bg2:#1d2520; --card:#1d2520; --hover:#28332b; --hover2:#1a211c;
+      --border:#313d34; --text:#e3eae3; --muted:#9cab9f;
+      --accent:#8cc6a2; --accent-soft:#27392d; --green:#97cca5; --green-soft:#243826;
+      --teal:#8cc9bf; --teal-soft:#213632;
+      --orange:#e6b97a; --orange-soft:#3b3122; --red:#eca395; --red-soft:#3d2723;
+      --cloze:#4d4526; --shadow:0 8px 28px rgba(0,0,0,.45);
     }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -63,7 +66,7 @@
     padding:9px 10px;border-radius:8px;font-size:14px;color:var(--text);cursor:pointer}
   nav button:hover,.doc-item:hover{background:var(--hover)}
   nav button.active,.doc-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
-  .badge{margin-left:auto;background:var(--accent);color:#fff;font-size:11px;font-weight:700;
+  .badge{margin-left:auto;background:var(--accent);color:var(--card);font-size:11px;font-weight:700;
     border-radius:999px;padding:1px 8px;min-width:20px;text-align:center}
   .badge.zero{background:var(--border);color:var(--muted)}
   .search{padding:10px 12px 4px}
@@ -96,7 +99,7 @@
     display:flex;flex-direction:column;align-items:center;gap:1px;font-size:19px;position:relative}
   #bottomnav button span{font-size:10.5px;font-weight:600}
   #bottomnav button.active{color:var(--accent)}
-  .bn-badge{position:absolute;top:2px;left:calc(50% + 8px);background:var(--accent);color:#fff;
+  .bn-badge{position:absolute;top:2px;left:calc(50% + 8px);background:var(--accent);color:var(--card);
     font-size:10px;font-weight:700;border-radius:999px;padding:0 5px;min-width:16px;font-style:normal}
   .bn-badge:empty{display:none}
 
@@ -119,8 +122,8 @@
   .doc-toolbar{display:flex;gap:10px;margin:10px 0 22px;flex-wrap:wrap}
   .btn{border:1px solid var(--border);background:var(--card);border-radius:8px;padding:8px 14px;font-size:13.5px;cursor:pointer}
   .btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .btn.primary:hover{filter:brightness(1.08);color:#fff}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+  .btn.primary:hover{filter:brightness(1.08);color:var(--card)}
   .btn.danger:hover{border-color:var(--red);color:var(--red);background:var(--red-soft)}
   .btn:disabled{opacity:.45;cursor:default;pointer-events:none}
 
@@ -134,7 +137,7 @@
   .toggle.has{visibility:visible}
   .toggle.open{transform:rotate(90deg)}
   .dot-wrap{width:16px;height:22px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
-  .dot{width:6px;height:6px;border-radius:50%;background:#9ca3af;flex:0 0 auto}
+  .dot{width:6px;height:6px;border-radius:50%;background:#9aab9d;flex:0 0 auto}
   .dot-wrap:hover .dot{box-shadow:0 0 0 4px var(--hover)}
   .bullet-row.has-card>.dot-wrap .dot{background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   .bullet-row.collapsed>.dot-wrap .dot{box-shadow:0 0 0 3.5px var(--border)}
@@ -146,11 +149,23 @@
   .card-badge{font-size:10.5px;color:var(--accent);background:var(--accent-soft);border-radius:999px;
     padding:1px 7px;margin-top:5px;white-space:nowrap;flex:0 0 auto}
   .bullet-flash{animation:flash 1.6s ease-out}
-  @keyframes flash{0%{background:#fef08a}100%{background:transparent}}
+  @keyframes flash{0%{background:#cfe8d4}100%{background:transparent}}
   :root[data-theme="dark"] .bullet-flash{animation:flashDark 1.6s ease-out}
-  @keyframes flashDark{0%{background:#54491f}100%{background:transparent}}
+  @keyframes flashDark{0%{background:#2f4434}100%{background:transparent}}
   .outline-hint{color:var(--muted);font-size:12.5px;margin-top:26px;line-height:1.6;border-top:1px dashed var(--border);padding-top:12px}
   kbd{background:var(--bg2);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;font-family:inherit}
+
+  /* ---------- Bilder in Notizen & Karten ---------- */
+  .inline-img{max-height:72px;max-width:150px;border-radius:6px;vertical-align:middle;
+    margin:2px 6px 2px 0;border:1px solid var(--border);cursor:zoom-in}
+  .card-img{display:block;max-width:100%;max-height:34vh;border-radius:10px;
+    margin:12px auto;border:1px solid var(--border);cursor:zoom-in}
+  table.cards .card-img{display:inline-block;max-height:52px;max-width:96px;margin:2px 6px 2px 0;border-radius:6px}
+  .img-missing{color:var(--muted);font-size:12px;border:1px dashed var(--border);border-radius:6px;padding:1px 6px;white-space:nowrap}
+  #lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;
+    align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+  #lightbox.show{display:flex}
+  #lightbox img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 12px 60px rgba(0,0,0,.6)}
 
   /* ---------- Dashboard / Review ---------- */
   .center-col{max-width:680px;margin:0 auto}
@@ -184,7 +199,7 @@
   .rate-again{background:var(--red-soft);color:var(--red)}
   .rate-hard{background:var(--orange-soft);color:var(--orange)}
   .rate-good{background:var(--green-soft);color:var(--green)}
-  .rate-easy{background:var(--accent-soft);color:var(--accent)}
+  .rate-easy{background:var(--teal-soft);color:var(--teal)}
   .progress-line{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
   .pbar{flex:1;height:6px;background:var(--bg2);border-radius:99px;overflow:hidden}
   .pbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
@@ -342,7 +357,7 @@
     <button id="themeBtnTop" title="Design wechseln">🌓</button>
   </div>
   <aside id="sidebar">
-    <div class="logo">🧠 HP-Lernkartei
+    <div class="logo"><svg width="20" height="20" viewBox="0 0 100 100" style="vertical-align:-4px;margin-right:2px" aria-hidden="true"><path d="M50,72 C45,65 26,50 12,38 C7,33 9,25 17,22 C28,17.5 40,17 47.5,21.5 C48.8,22.5 49.6,24.5 50,30 C50.4,24.5 51.2,22.5 52.5,21.5 C60,17 72,17.5 83,22 C91,25 93,33 88,38 C74,50 55,65 50,72 Z" fill="var(--accent)"/><path d="M50,71 C50,80 48.5,87 44,94" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/></svg> HP-Lernkartei
       <small>Notizen &amp; Karteikarten · Heilpraktikerausbildung</small>
     </div>
     <nav>
@@ -385,8 +400,11 @@
     <button id="ebBasic" title="Frage &gt;&gt; Antwort">&gt;&gt;</button>
     <button id="ebConcept" title="Begriff :: Definition">::</button>
     <button id="ebCloze" title="Lücke einfügen">{{}}</button>
+    <button id="ebImage" title="Bild einfügen">🖼️</button>
     <button id="ebDelete" title="Zeile löschen">🗑️</button>
   </div>
+  <input type="file" id="bulletImgFile" accept="image/*" hidden>
+  <div id="lightbox"><img alt="Bild in Großansicht"></div>
   <div id="modalRoot"></div>
   <div class="toast" id="toast"></div>
 </div>
@@ -494,6 +512,93 @@ function cycleTheme(){
   toast("Design: " + ({auto:"Automatisch", light:"Hell", dark:"Dunkel"})[settings.theme]);
 }
 
+/* ---------------- Bilder in Notizen: Speicher (IndexedDB) ----------------
+   Bilder liegen NICHT in localStorage (5-MB-Limit würde die Notizen gefährden),
+   sondern in IndexedDB. Im Text referenziert ein Platzhalter [[img:ID]] das Bild;
+   ein In-Memory-Cache erlaubt synchrones Rendern. */
+const IMG_RE = /\[\[img:([a-z0-9]+)\]\]/g;
+const imgCache = new Map();   // id -> dataURL
+let imgDbPromise = null;
+
+function imgDb(){
+  if(!imgDbPromise){
+    imgDbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open("hp-lernkartei-img", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("images");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("IndexedDB nicht verfügbar"));
+    });
+  }
+  return imgDbPromise;
+}
+function imgPut(id, dataUrl){
+  imgCache.set(id, dataUrl);
+  return imgDb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction("images", "readwrite");
+    tx.objectStore("images").put(dataUrl, id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  }));
+}
+function imgDeleteStored(id){
+  imgCache.delete(id);
+  return imgDb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction("images", "readwrite");
+    tx.objectStore("images").delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  })).catch(() => {});
+}
+async function loadImagesToCache(){
+  try {
+    const db = await imgDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("images", "readonly");
+      const store = tx.objectStore("images");
+      const keysReq = store.getAllKeys();
+      const valsReq = store.getAll();
+      tx.oncomplete = () => {
+        keysReq.result.forEach((k, i) => imgCache.set(String(k), valsReq.result[i]));
+        resolve();
+      };
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch(e){ console.error("Bilder konnten nicht geladen werden:", e); }
+}
+function collectImageIds(){
+  const ids = new Set();
+  state.docs.forEach(doc => {
+    const walk = arr => arr.forEach(b => {
+      String(b.text || "").replace(IMG_RE, (m, id) => { ids.add(id); return m; });
+      walk(b.children);
+    });
+    walk(doc.bullets);
+  });
+  return ids;
+}
+async function gcImages(){
+  // Nicht mehr referenzierte Bilder (Zeile/Fach gelöscht) aufräumen
+  try {
+    const used = collectImageIds();
+    for(const id of [...imgCache.keys()]){
+      if(!used.has(id)) await imgDeleteStored(id);
+    }
+  } catch(e){}
+}
+
+/* ----- Bilder rendern ----- */
+function stripImgs(s, repl){
+  return String(s == null ? "" : s).replace(IMG_RE, repl || "").replace(/\s{2,}/g, " ").trim();
+}
+function imgHtml(id, cls){
+  const src = imgCache.get(id);
+  if(!src) return '<span class="img-missing">🖼️ Bild fehlt</span>';
+  return '<img class="' + cls + '" src="' + src + '" data-img-id="' + id + '" alt="Lernbild">';
+}
+function renderImgs(escapedHtml, cls){
+  return escapedHtml.replace(IMG_RE, (m, id) => imgHtml(id, cls));
+}
+
 /* ---------------- Startinhalte ---------------- */
 function B(text, children){ return { id: uid(), text: text, children: children || [] }; }
 function seedState(){
@@ -513,6 +618,10 @@ function seedState(){
           B("Spaced Repetition :: Lerntechnik, bei der Wiederholungen in wachsenden Abständen genau vor dem Vergessen stattfinden"),
           B("Lückentext-Karte: Setze den gesuchten Begriff in doppelte geschweifte Klammern. Beispiel ⤵"),
           B("Das Kurzzeitgedächtnis kann etwa {{7}} Informationseinheiten gleichzeitig halten"),
+          B("Bild-Karten 🖼️: Füge ein Bild in die Zeile ein – am Handy über das 🖼️-Symbol in der Tipp-Leiste (Kamera/Galerie), am PC mit Strg+V oder per Hineinziehen.", [
+            B("Beispiel: Bild >> Bezeichnung – die Vorderseite zeigt das Bild, die Rückseite die Auflösung. Mit :: wird auch andersherum abgefragt, und auch in {{Lückentexten}} sind Bilder möglich."),
+            B("Tippe auf ein Bild, um es in Großansicht zu öffnen. Bilder landen mit im Export, sichere also wie gewohnt.")
+          ]),
           B("Zeilen mit Karten erkennst du am blauen Punkt und der Karten-Markierung rechts.")
         ]),
         B("Karten aus Foto oder PDF erzeugen (KI)", [
@@ -569,13 +678,13 @@ function findSeparator(raw){
   return null;
 }
 function revealClozes(s){ return s.replace(/\{\{(.+?)\}\}/g, "$1"); }
-function richClozes(s){ return esc(s).replace(/\{\{(.+?)\}\}/g, '<span class="cloze">$1</span>'); }
+function richClozes(s){ return renderImgs(esc(s).replace(/\{\{(.+?)\}\}/g, '<span class="cloze">$1</span>'), "inline-img"); }
 
 function cardsForBullet(b, doc, ancestors){
   const cards = [];
   const raw = b.text || "";
   const context = [doc.emoji + " " + doc.name]
-    .concat(ancestors.map(a => revealClozes(a.text).split(">>")[0].split("::")[0].trim()).filter(Boolean))
+    .concat(ancestors.map(a => stripImgs(revealClozes(a.text)).split(">>")[0].split("::")[0].trim()).filter(Boolean))
     .join(" › ");
   const sep = findSeparator(raw);
   if(sep){
@@ -583,10 +692,10 @@ function cardsForBullet(b, doc, ancestors){
     const back  = revealClozes(raw.slice(sep.idx + 2)).trim();
     if(front && back){
       cards.push({ id: b.id+":f", bulletId: b.id, docId: doc.id, context,
-        front, back, frontHtml: esc(front), backHtml: esc(back) });
+        front, back, frontHtml: renderImgs(esc(front), "card-img"), backHtml: renderImgs(esc(back), "card-img") });
       if(sep.sep === "::"){
         cards.push({ id: b.id+":r", bulletId: b.id, docId: doc.id, context,
-          front: back, back: front, frontHtml: esc(back), backHtml: esc(front) });
+          front: back, back: front, frontHtml: renderImgs(esc(back), "card-img"), backHtml: renderImgs(esc(front), "card-img") });
       }
     }
   } else {
@@ -595,11 +704,11 @@ function cardsForBullet(b, doc, ancestors){
       let k = 0;
       const frontRaw = raw.replace(/\{\{(.+?)\}\}/g, (mm, inner) => (k++ === i ? "[ … ]" : inner));
       let k2 = 0;
-      const backHtml = esc(raw).replace(/\{\{(.+?)\}\}/g, (mm, inner) =>
+      const backHtml = renderImgs(esc(raw), "card-img").replace(/\{\{(.+?)\}\}/g, (mm, inner) =>
         (k2++ === i ? '<span class="cloze"><b>'+inner+'</b></span>' : inner));
       cards.push({ id: b.id+":z"+i, bulletId: b.id, docId: doc.id, context,
         front: frontRaw, back: revealClozes(raw),
-        frontHtml: esc(frontRaw).replace("[ … ]", '<span class="cloze">[ … ]</span>'),
+        frontHtml: renderImgs(esc(frontRaw), "card-img").replace("[ … ]", '<span class="cloze">[ … ]</span>'),
         backHtml });
     });
   }
@@ -897,6 +1006,47 @@ function attachBulletEvents(el, doc){
       }
     }
   });
+  // Bild einfügen: am PC per Strg+V (an der Schreibmarke) oder Datei in die Zeile ziehen
+  el.addEventListener("paste", e => {
+    const items = e.clipboardData ? [...e.clipboardData.items] : [];
+    const it = items.find(x => x.kind === "file" && x.type.indexOf("image/") === 0);
+    if(!it) return;
+    e.preventDefault();
+    const file = it.getAsFile();
+    if(file) insertImageAt(doc, el.dataset.id, caretOffset(el), file);
+  });
+  el.addEventListener("dragover", e => {
+    if(e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault();
+  });
+  el.addEventListener("drop", e => {
+    const files = e.dataTransfer ? [...e.dataTransfer.files] : [];
+    const file = files.find(f2 => f2.type.indexOf("image/") === 0);
+    if(!file) return;
+    e.preventDefault();
+    insertImageAt(doc, el.dataset.id, null, file);
+  });
+}
+
+/* Bild verkleinern, in IndexedDB ablegen und [[img:ID]] in den Zeilentext einfügen */
+async function insertImageAt(doc, bulletId, offset, file){
+  let r;
+  try { r = await compressImage(file, 1280, 0.82); }
+  catch(err){ toast("Bild konnte nicht verarbeitet werden"); return; }
+  const id = uid();
+  const dataUrl = r.thumb || ("data:" + r.mediaType + ";base64," + r.base64);
+  try { await imgPut(id, dataUrl); }
+  catch(err){ imgCache.delete(id); toast("Bild konnte nicht gespeichert werden"); return; }
+  const f = findBullet(doc, bulletId);
+  if(!f){ imgDeleteStored(id); return; }
+  const t = f.bullet.text || "";
+  const off = offset == null ? t.length : Math.min(offset, t.length);
+  const before = t.slice(0, off), after = t.slice(off);
+  f.bullet.text = before + (before && !/\s$/.test(before) ? " " : "") +
+    "[[img:" + id + "]]" + (after && !/^\s/.test(after) ? " " : "") + after;
+  save(true);
+  if(currentView.type === "doc" && currentView.docId === doc.id) rerenderDoc(doc);
+  refreshSidebar();
+  toast("Bild eingefügt 🖼️");
 }
 function focusBullet(id, off){
   let el = document.querySelector('.btext[data-id="' + id + '"]');
@@ -1076,6 +1226,8 @@ function renderDocView(m){
     "<kbd>Frage &gt;&gt; Antwort</kbd> einfache Karte &nbsp;·&nbsp; " +
     "<kbd>Begriff :: Definition</kbd> beide Richtungen &nbsp;·&nbsp; " +
     "<kbd>{{Lücke}}</kbd> Lückentext &nbsp;·&nbsp; " +
+    "🖼️ Bild: am PC mit <kbd>Strg+V</kbd> in die Zeile einfügen oder Datei hineinziehen, " +
+    "am Handy über 🖼️ in der Tipp-Leiste – z.&nbsp;B. <kbd>Bild &gt;&gt; Bezeichnung</kbd> &nbsp;·&nbsp; " +
     "<kbd>Tab</kbd>/<kbd>Shift+Tab</kbd> ein-/ausrücken &nbsp;·&nbsp; " +
     "<kbd>Alt+↑/↓</kbd> Zeile verschieben &nbsp;·&nbsp; ▸ klappt ein/aus, Klick auf ● zoomt hinein";
   m.appendChild(hint);
@@ -1296,7 +1448,7 @@ $("#searchInput").addEventListener("input", () => {
   results.slice(0, 20).forEach(r => {
     const div = document.createElement("div");
     div.className = "sresult";
-    const t = revealClozes(r.b.text);
+    const t = stripImgs(revealClozes(r.b.text), "🖼️");
     div.innerHTML = esc(t.length > 70 ? t.slice(0, 70) + "…" : t) +
       "<span class='where'>" + esc(r.doc.emoji + " " + r.doc.name) + "</span>";
     div.onclick = () => {
@@ -1310,7 +1462,10 @@ $("#searchInput").addEventListener("input", () => {
 
 /* ---------------- Export / Import (Datensicherung) ---------------- */
 $("#exportBtn").onclick = () => {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+  // Bilder (IndexedDB) in die Sicherung einbetten, damit das Backup vollständig ist
+  const images = {};
+  collectImageIds().forEach(id => { if(imgCache.has(id)) images[id] = imgCache.get(id); });
+  const blob = new Blob([JSON.stringify({ ...state, images }, null, 2)], { type:"application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "hp-lernkartei-backup-" + todayStr() + ".json";
@@ -1327,10 +1482,15 @@ $("#importFile").addEventListener("change", e => {
       const data = JSON.parse(reader.result);
       if(!Array.isArray(data.docs)) throw new Error("Ungültiges Format");
       if(confirm("Aktuelle Daten durch die Sicherung ersetzen? (Vorher ggf. exportieren!)")){
+        // Eingebettete Bilder gehören nach IndexedDB, NICHT in den localStorage-State
+        const images = data.images && typeof data.images === "object" ? data.images : {};
+        delete data.images;
         state = data;
         if(!state.srs) state.srs = {};
         if(!state.log) state.log = {};
+        Object.keys(images).forEach(id => { imgPut(id, String(images[id])).catch(() => {}); });
         save(true);
+        gcImages();
         navigate({ type:"review" });
       }
     } catch(err){ alert("Datei konnte nicht gelesen werden: " + err.message); }
@@ -1368,6 +1528,7 @@ document.addEventListener("focusin", e => {
 });
 document.addEventListener("pointerdown", e => {
   // Fallback zu focusin (manche Browser feuern Fokus-Events verzögert)
+  if(e.target.closest && e.target.closest("img[data-img-id]")) return; // Bild-Tap öffnet die Großansicht
   const t = e.target.closest ? e.target.closest(".btext") : null;
   if(t){
     curEditId = t.dataset.id;
@@ -1419,6 +1580,50 @@ bindEb("#ebDelete", () => {
   if(doc && curEditId) opDelete(doc, curEditId);
 });
 
+/* ----- Bild über die Editier-Leiste einfügen (Kamera/Galerie) ----- */
+let pendingImg = null;   // {docId, bulletId, offset} – gemerkt, bis die Dateiauswahl zurückkommt
+bindEb("#ebImage", () => {
+  const doc = getDoc(currentView.docId), el = curEditEl();
+  if(!doc || !el){ toast("Tippe zuerst in eine Notizzeile"); return; }
+  pendingImg = {
+    docId: doc.id, bulletId: curEditId,
+    offset: document.activeElement === el ? caretOffset(el) : null
+  };
+  $("#bulletImgFile").click();
+});
+$("#bulletImgFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if(!file || !pendingImg) return;
+  const doc = getDoc(pendingImg.docId);
+  if(doc) insertImageAt(doc, pendingImg.bulletId, pendingImg.offset, file);
+  pendingImg = null;
+});
+
+/* ----- Vollbild-Ansicht (Lightbox): Tippen auf ein Bild ----- */
+function openLightbox(src){
+  const lb = $("#lightbox");
+  lb.querySelector("img").src = src;
+  lb.classList.add("show");
+}
+function closeLightbox(){
+  const lb = $("#lightbox");
+  lb.classList.remove("show");
+  lb.querySelector("img").removeAttribute("src");
+}
+$("#lightbox").onclick = closeLightbox;
+// Klick auf ein Bild in der Notizzeile soll NICHT den Editiermodus öffnen
+document.addEventListener("mousedown", e => {
+  if(e.target.closest && e.target.closest(".btext img[data-img-id]")) e.preventDefault();
+}, true);
+document.addEventListener("click", e => {
+  const img = e.target.closest ? e.target.closest("img[data-img-id]") : null;
+  if(!img) return;
+  e.preventDefault();
+  e.stopPropagation();   // verhindert z. B. „Antwort zeigen“ beim Tippen aufs Karten-Bild
+  openLightbox(img.src);
+}, true);
+
 /* ---------------- Modal-System ---------------- */
 function openModal(html){
   closeModal();
@@ -1436,7 +1641,9 @@ function closeModal(){
   $("#modalRoot").innerHTML = "";
 }
 document.addEventListener("keydown", e => {
-  if(e.key === "Escape" && $("#modalRoot").firstChild) closeModal();
+  if(e.key !== "Escape") return;
+  if($("#lightbox").classList.contains("show")) closeLightbox();
+  else if($("#modalRoot").firstChild) closeModal();
 });
 
 /* =====================================================================
@@ -1658,21 +1865,21 @@ function readFileBase64(file){
     r.readAsDataURL(file);
   });
 }
-function compressImage(file){
+function compressImage(file, maxEdgeOpt, qualityOpt){
   // Verkleinert Fotos auf max. 1568 px Kantenlänge und JPEG – spart Übertragung & Kosten
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       try {
-        const maxEdge = 1568;
+        const maxEdge = maxEdgeOpt || 1568;
         let w = img.naturalWidth, h = img.naturalHeight;
         const f = Math.min(1, maxEdge / Math.max(w, h));
         w = Math.max(1, Math.round(w * f)); h = Math.max(1, Math.round(h * f));
         const cv = document.createElement("canvas");
         cv.width = w; cv.height = h;
         cv.getContext("2d").drawImage(img, 0, 0, w, h);
-        const dataUrl = cv.toDataURL("image/jpeg", 0.85);
+        const dataUrl = cv.toDataURL("image/jpeg", qualityOpt || 0.85);
         URL.revokeObjectURL(url);
         resolve({ base64: dataUrl.split(",")[1], mediaType: "image/jpeg", thumb: dataUrl });
       } catch(err){ URL.revokeObjectURL(url); reject(err); }
@@ -1999,8 +2206,12 @@ $("#addDocBtn").onclick = () => {
 loadSettings();
 applyTheme();
 const firstRun = load();
-if(firstRun) navigate({ type:"doc", docId: state.docs[0].id });
-else navigate({ type:"review" });
+// Erst die Bilder in den Cache laden, dann rendern – sonst zeigen Karten kurz „Bild fehlt“
+loadImagesToCache().then(() => {
+  if(firstRun) navigate({ type:"doc", docId: state.docs[0].id });
+  else navigate({ type:"review" });
+  gcImages();
+});
 
 /* ---------------- PWA: Offline, Installation & dauerhafter Speicher ---------------- */
 // Service Worker macht die App offline nutzbar und installierbar (braucht http/https, kein file://)
