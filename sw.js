@@ -3,7 +3,7 @@
    liegen in localStorage und sind hiervon unabhängig. */
 "use strict";
 
-const CACHE = "hp-lernkartei-shell-v1";
+const CACHE = "hp-lernkartei-shell-v2";
 const APP_SHELL = [
   "./hp-lernkartei.html",
   "./manifest.webmanifest",
