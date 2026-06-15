@@ -306,6 +306,56 @@
     max-width:90vw;text-align:center}
   .toast.show{opacity:1}
 
+  /* ---------- Mediathek: Skripte & Skizzen ---------- */
+  .lib-tabs{display:flex;gap:6px;margin-bottom:16px}
+  .lib-tabs button{flex:1;border:1px solid var(--border);background:var(--card);border-radius:8px;padding:9px 4px;
+    font-size:13.5px;cursor:pointer;font-weight:600}
+  .lib-tabs button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .lib-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);
+    border-radius:var(--radius);margin-bottom:10px;background:var(--card);cursor:pointer}
+  .lib-item:hover{border-color:var(--accent);background:var(--hover2)}
+  .lib-item .licon{width:42px;height:42px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-size:22px;background:var(--bg2);border-radius:8px}
+  .lib-item .lmain{flex:1;min-width:0}
+  .lib-item .lname{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lib-item .lmeta{color:var(--muted);font-size:12px;margin-top:2px}
+  .lib-item .lgo{color:var(--muted);flex:0 0 auto;font-size:18px}
+
+  /* Zusammenfassung (Lese-Ansicht) */
+  .summary{margin-top:6px}
+  .summary h3{font-size:16px;margin:20px 0 6px;color:var(--accent)}
+  .summary ul{margin:0 0 8px;padding-left:20px}
+  .summary li{margin:4px 0;line-height:1.55;font-size:14.5px}
+  .summary b{font-weight:700}
+
+  /* Skizzen-Galerie */
+  .sketch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px}
+  .sketch-cell{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card);
+    cursor:pointer;display:flex;flex-direction:column}
+  .sketch-cell:hover{border-color:var(--accent)}
+  .sketch-cell .sthumb{background:#fff;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .sketch-cell .sthumb img{width:100%;height:100%;object-fit:contain}
+  .sketch-cell .scap{padding:7px 9px;font-size:12.5px;font-weight:600;line-height:1.3;
+    overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+  /* SVG-Skizze gerendert – immer auf hellem „Whiteboard", damit auch im Dunkelmodus lesbar */
+  .svg-canvas{background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px;margin:10px 0}
+  .svg-canvas svg,.svg-canvas img{display:block;width:100%;height:auto;max-height:60vh;cursor:zoom-in}
+
+  /* Aktions-Auswahl („Neu erstellen") */
+  .action-list{display:flex;flex-direction:column;gap:8px}
+  .action-list button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    border:1px solid var(--border);background:var(--card);border-radius:10px;padding:13px 14px;font-size:14.5px;
+    cursor:pointer;color:var(--text)}
+  .action-list button:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .action-list .ai-emoji{font-size:22px;flex:0 0 auto}
+  .action-list .ai-txt{flex:1;font-weight:600}
+  .action-list .ai-sub{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+
+  /* Original-Ansicht (Bilder/PDF) */
+  .orig-gallery img{width:100%;border-radius:8px;margin-bottom:10px;border:1px solid var(--border);cursor:zoom-in}
+  .orig-pdf{width:100%;height:62vh;border:1px solid var(--border);border-radius:8px;background:var(--bg2)}
+
   /* Touch-Geräte jeder Breite (auch iPad quer): 16px-Inputs verhindern den iOS-Auto-Zoom */
   @media (pointer: coarse){
     .search input,.field input[type=text],.field input[type=password],.field select,.field textarea,.prev-card textarea{font-size:16px}
@@ -363,8 +413,10 @@
     <nav>
       <button data-nav="review" id="navReview">📅 Heute lernen <span class="badge zero" id="dueBadge">0</span></button>
       <button data-nav="cards" id="navCards">🗂️ Alle Karten</button>
+      <button id="navScripts">📄 Skripte</button>
+      <button id="navSketches">🖼️ Skizzen</button>
       <button data-nav="stats" id="navStats">📊 Statistik</button>
-      <button id="navImport">📷 Karten aus Foto/PDF</button>
+      <button id="navCreate" style="margin-top:6px;color:var(--accent);font-weight:600">➕ Neu erstellen (KI)</button>
     </nav>
     <div class="search">
       <input id="searchInput" type="text" placeholder="🔍 In allen Notizen suchen…" autocomplete="off">
@@ -391,7 +443,8 @@
   <nav id="bottomnav"><div class="bn-row">
     <button data-bn="review">📅<span>Lernen</span><i class="bn-badge" id="bnBadge"></i></button>
     <button data-bn="docs">📚<span>Fächer</span></button>
-    <button data-bn="aiimport">📷<span>Import</span></button>
+    <button data-bn="create">➕<span>Neu</span></button>
+    <button data-bn="library">📂<span>Mediathek</span></button>
     <button data-bn="stats">📊<span>Statistik</span></button>
   </div></nav>
   <div id="editbar">
@@ -486,7 +539,7 @@ function save(immediate){
 function load(){
   try {
     const raw = localStorage.getItem(KEY);
-    if(raw){ state = JSON.parse(raw); return false; }
+    if(raw){ state = JSON.parse(raw); migrateState(); return false; }
   } catch(e){ console.error(e); }
   state = seedState();
   save(true);
@@ -523,13 +576,44 @@ let imgDbPromise = null;
 function imgDb(){
   if(!imgDbPromise){
     imgDbPromise = new Promise((resolve, reject) => {
-      const req = indexedDB.open("hp-lernkartei-img", 1);
-      req.onupgradeneeded = () => req.result.createObjectStore("images");
+      // Version 2: zusätzlich zum Bild-Speicher ("images") ein "files"-Store für Original-Skripte (PDF/Fotos)
+      const req = indexedDB.open("hp-lernkartei-img", 2);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if(!db.objectStoreNames.contains("images")) db.createObjectStore("images");
+        if(!db.objectStoreNames.contains("files"))  db.createObjectStore("files");
+      };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error || new Error("IndexedDB nicht verfügbar"));
     });
   }
   return imgDbPromise;
+}
+/* Original-Skript-Dateien (PDF/Fotos) – groß, daher NICHT im Speicher-Cache gehalten,
+   sondern bei Bedarf aus IndexedDB geladen. */
+function filePut(id, dataUrl){
+  return imgDb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction("files", "readwrite");
+    tx.objectStore("files").put(dataUrl, id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  }));
+}
+function fileGet(id){
+  return imgDb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction("files", "readonly");
+    const r = tx.objectStore("files").get(id);
+    r.onsuccess = () => resolve(r.result || null);
+    r.onerror = () => reject(r.error);
+  }));
+}
+function fileDelete(id){
+  return imgDb().then(db => new Promise((resolve) => {
+    const tx = db.transaction("files", "readwrite");
+    tx.objectStore("files").delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = resolve;
+  })).catch(() => {});
 }
 function imgPut(id, dataUrl){
   imgCache.set(id, dataUrl);
@@ -574,6 +658,9 @@ function collectImageIds(){
     });
     walk(doc.bullets);
   });
+  // KI-Skizzen leben im selben Bild-Speicher; ihre Bild-IDs gelten als „genutzt",
+  // auch wenn sie (noch) in keiner Notizzeile als Karte stecken.
+  (state.sketches || []).forEach(s => { if(s.imgId) ids.add(s.imgId); });
   return ids;
 }
 async function gcImages(){
@@ -584,6 +671,22 @@ async function gcImages(){
       if(!used.has(id)) await imgDeleteStored(id);
     }
   } catch(e){}
+}
+// Verwaiste Original-Skript-Dateien aus dem "files"-Speicher entfernen (z. B. nach einem Import,
+// der den kompletten Zustand ersetzt). Behält nur Dateien, die noch zu einem Skript gehören.
+async function gcFiles(){
+  try {
+    const used = new Set();
+    (state.scripts || []).forEach(sc => (sc.files || []).forEach(f => used.add(String(f.id))));
+    const db = await imgDb();
+    const keys = await new Promise((res, rej) => {
+      const tx = db.transaction("files", "readonly");
+      const r = tx.objectStore("files").getAllKeys();
+      r.onsuccess = () => res(r.result || []);
+      r.onerror = () => rej(r.error);
+    });
+    for(const k of keys){ if(!used.has(String(k))) await fileDelete(String(k)); }
+  } catch(e){ console.error("gcFiles:", e); }
 }
 
 /* ----- Bilder rendern ----- */
@@ -665,9 +768,20 @@ function seedState(){
       { id: uid(), emoji:"🚑", name:"Notfallmedizin", bullets:[ B("") ]},
       { id: uid(), emoji:"🧠", name:"Psychiatrie", bullets:[ B("") ]}
     ],
-    srs: {},   // cardId -> {ef, interval, reps, lapses, due, last}
-    log: {}    // 'YYYY-MM-DD' -> Anzahl Bewertungen
+    srs: {},      // cardId -> {ef, interval, reps, lapses, due, last}
+    log: {},      // 'YYYY-MM-DD' -> Anzahl Bewertungen
+    scripts: [],  // {id, title, createdAt, files:[{id,name,kind,mediaType,size}], summary:[{h,points:[]}]}
+    sketches: []  // {id, imgId, title, prompt, createdAt, cardDocId}
   };
+}
+// Bestehende Sicherungen/Datenstände um neue Felder ergänzen, ohne Daten zu verlieren
+function migrateState(){
+  if(!state || typeof state !== "object") return;
+  if(!Array.isArray(state.docs)) state.docs = [];
+  if(!state.srs) state.srs = {};
+  if(!state.log) state.log = {};
+  if(!Array.isArray(state.scripts)) state.scripts = [];
+  if(!Array.isArray(state.sketches)) state.sketches = [];
 }
 
 /* ---------------- Karten aus Notizen extrahieren ---------------- */
@@ -1092,6 +1206,8 @@ function render(){
   else if(currentView.type === "session") renderSession(m);
   else if(currentView.type === "cards") renderCardsView(m);
   else if(currentView.type === "stats") renderStatsView(m);
+  else if(currentView.type === "library") renderLibraryView(m);
+  else if(currentView.type === "script") renderScriptDetail(m);
   m.scrollTop = 0;
 }
 
@@ -1099,6 +1215,11 @@ function viewTitle(){
   if(currentView.type === "doc"){
     const d = getDoc(currentView.docId);
     return d ? d.emoji + " " + d.name : "HP-Lernkartei";
+  }
+  if(currentView.type === "library") return currentView.tab === "sketches" ? "🖼️ Skizzen" : "📄 Skripte";
+  if(currentView.type === "script"){
+    const sc = (state.scripts || []).find(s => s.id === currentView.scriptId);
+    return sc ? "📄 " + sc.title : "📄 Skript";
   }
   return { review:"📅 Heute lernen", session:"🃏 Lernen", cards:"🗂️ Alle Karten", stats:"📊 Statistik" }[currentView.type] || "HP-Lernkartei";
 }
@@ -1113,11 +1234,15 @@ function refreshSidebar(){
     $("#nav" + n[0].toUpperCase() + n.slice(1)).classList.toggle("active",
       currentView.type === n || (n === "review" && currentView.type === "session"));
   });
+  const inLib = currentView.type === "library" || currentView.type === "script";
+  $("#navScripts").classList.toggle("active", inLib && currentView.tab !== "sketches");
+  $("#navSketches").classList.toggle("active", currentView.type === "library" && currentView.tab === "sketches");
   document.querySelectorAll("#bottomnav button").forEach(b => {
     const t = b.dataset.bn;
     b.classList.toggle("active",
       (t === "review" && (currentView.type === "review" || currentView.type === "session")) ||
       (t === "stats" && currentView.type === "stats") ||
+      (t === "library" && inLib) ||
       (t === "docs" && currentView.type === "doc"));
   });
   $("#topbarTitle").textContent = viewTitle();
@@ -1461,16 +1586,33 @@ $("#searchInput").addEventListener("input", () => {
 });
 
 /* ---------------- Export / Import (Datensicherung) ---------------- */
-$("#exportBtn").onclick = () => {
-  // Bilder (IndexedDB) in die Sicherung einbetten, damit das Backup vollständig ist
-  const images = {};
-  collectImageIds().forEach(id => { if(imgCache.has(id)) images[id] = imgCache.get(id); });
-  const blob = new Blob([JSON.stringify({ ...state, images }, null, 2)], { type:"application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "hp-lernkartei-backup-" + todayStr() + ".json";
-  a.click();
-  URL.revokeObjectURL(a.href);
+$("#exportBtn").onclick = async () => {
+  const btn = $("#exportBtn"), prev = btn.textContent;
+  btn.disabled = true; btn.textContent = "⏳ …";
+  try {
+    // Bilder (inkl. KI-Skizzen) in die Sicherung einbetten
+    const images = {};
+    collectImageIds().forEach(id => { if(imgCache.has(id)) images[id] = imgCache.get(id); });
+    // Original-Skript-Dateien (PDF/Fotos) aus IndexedDB einbetten – damit das Backup vollständig ist
+    const scriptFiles = {};
+    for(const sc of (state.scripts || [])){
+      for(const f of (sc.files || [])){
+        const data = await fileGet(f.id);
+        if(data) scriptFiles[f.id] = data;
+      }
+    }
+    const json = JSON.stringify({ ...state, images, scriptFiles }, null, 2);
+    if(json.length > 40 * 1048576 &&
+       !confirm("Dein Backup ist groß (" + fmtSize(json.length) + "), vor allem durch die Original-Skripte. Trotzdem speichern?")) return;
+    const blob = new Blob([json], { type:"application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "hp-lernkartei-backup-" + todayStr() + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast("Backup gespeichert (" + fmtSize(json.length) + ")");
+  } catch(e){ console.error(e); toast("Export fehlgeschlagen"); }
+  finally { btn.disabled = false; btn.textContent = prev; }
 };
 $("#importBtn").onclick = () => $("#importFile").click();
 $("#importFile").addEventListener("change", e => {
@@ -1482,15 +1624,17 @@ $("#importFile").addEventListener("change", e => {
       const data = JSON.parse(reader.result);
       if(!Array.isArray(data.docs)) throw new Error("Ungültiges Format");
       if(confirm("Aktuelle Daten durch die Sicherung ersetzen? (Vorher ggf. exportieren!)")){
-        // Eingebettete Bilder gehören nach IndexedDB, NICHT in den localStorage-State
+        // Eingebettete Bilder & Original-Dateien gehören nach IndexedDB, NICHT in den localStorage-State
         const images = data.images && typeof data.images === "object" ? data.images : {};
-        delete data.images;
+        const scriptFiles = data.scriptFiles && typeof data.scriptFiles === "object" ? data.scriptFiles : {};
+        delete data.images; delete data.scriptFiles;
         state = data;
-        if(!state.srs) state.srs = {};
-        if(!state.log) state.log = {};
+        migrateState();
         Object.keys(images).forEach(id => { imgPut(id, String(images[id])).catch(() => {}); });
+        Object.keys(scriptFiles).forEach(id => { filePut(id, String(scriptFiles[id])).catch(() => {}); });
         save(true);
         gcImages();
+        gcFiles();
         navigate({ type:"review" });
       }
     } catch(err){ alert("Datei konnte nicht gelesen werden: " + err.message); }
@@ -1514,7 +1658,8 @@ document.querySelectorAll("#bottomnav button").forEach(b => {
   b.onclick = () => {
     const t = b.dataset.bn;
     if(t === "docs"){ openSidebar(); return; }
-    if(t === "aiimport"){ openImportModal(); return; }
+    if(t === "create"){ openCreateSheet(); return; }
+    if(t === "library"){ navigate({ type:"library", tab:"scripts" }); return; }
     navigate({ type: t });
   };
 });
@@ -1619,6 +1764,7 @@ document.addEventListener("mousedown", e => {
 document.addEventListener("click", e => {
   const img = e.target.closest ? e.target.closest("img[data-img-id]") : null;
   if(!img) return;
+  if(img.closest(".sketch-cell")) return;  // Galerie-Kachel hat einen eigenen Klick (Detailansicht)
   e.preventDefault();
   e.stopPropagation();   // verhindert z. B. „Antwort zeigen“ beim Tippen aufs Karten-Bild
   openLightbox(img.src);
@@ -1778,20 +1924,51 @@ function aiPing(){
     messages: [{ role:"user", content:"Antworte nur mit OK" }] });
 }
 
-async function aiGenerateCards(imp){
+/* Datei-Inhalte (PDF/Fotos) für die KI-Anfrage aufbereiten – für beide Anbieter */
+function aiFileContent(files){
   const openai = aiProvider() === "openai";
-  const content = [];
-  imp.files.forEach(f => {
+  return (files || []).map(f => {
     if(f.kind === "pdf"){
-      content.push(openai
+      return openai
         ? { type:"file", file:{ filename: f.name || "material.pdf", file_data: "data:application/pdf;base64," + f.base64 } }
-        : { type:"document", source:{ type:"base64", media_type:"application/pdf", data: f.base64 } });
-    } else {
-      content.push(openai
-        ? { type:"image_url", image_url:{ url: "data:" + f.mediaType + ";base64," + f.base64 } }
-        : { type:"image", source:{ type:"base64", media_type: f.mediaType, data: f.base64 } });
+        : { type:"document", source:{ type:"base64", media_type:"application/pdf", data: f.base64 } };
     }
+    return openai
+      ? { type:"image_url", image_url:{ url: "data:" + f.mediaType + ";base64," + f.base64 } }
+      : { type:"image", source:{ type:"base64", media_type: f.mediaType, data: f.base64 } };
   });
+}
+/* Generischer Tool-Aufruf (Claude- oder OpenAI-API) – liefert das geparste Tool-Ergebnis */
+async function aiToolCall(content, system, tool, maxTokens){
+  let input = null;
+  if(aiProvider() === "openai"){
+    const data = await aiRequest({
+      model: aiProviderModel(),
+      max_completion_tokens: maxTokens,
+      messages: [{ role:"system", content: system }, { role:"user", content }],
+      tools: [{ type:"function", function:{ name: tool.name, description: tool.description, parameters: tool.input_schema } }],
+      tool_choice: { type:"function", function:{ name: tool.name } }
+    });
+    const msg = data.choices && data.choices[0] && data.choices[0].message;
+    const tc = msg && msg.tool_calls && msg.tool_calls[0];
+    try { if(tc && tc.function) input = JSON.parse(tc.function.arguments); } catch(e){}
+  } else {
+    const data = await aiRequest({
+      model: aiProviderModel(),
+      max_tokens: maxTokens,
+      system,
+      messages: [{ role:"user", content }],
+      tools: [tool],
+      tool_choice: { type:"tool", name: tool.name }
+    });
+    const tu = (data.content || []).find(b => b.type === "tool_use");
+    if(tu) input = tu.input;
+  }
+  return input;
+}
+
+async function aiGenerateCards(imp){
+  const content = aiFileContent(imp.files);
   if(imp.text && imp.text.trim()){
     content.push({ type:"text", text: "Lernmaterial (eingefügter Text):\n\n" + imp.text.trim() });
   }
@@ -1800,36 +1977,7 @@ async function aiGenerateCards(imp){
   else task += " Die Anzahl richtet sich nach dem Material – decke alle prüfungsrelevanten Fakten ab.";
   if(imp.hint && imp.hint.trim()) task += "\nHinweis der Nutzerin/des Nutzers: " + imp.hint.trim();
   content.push({ type:"text", text: task });
-
-  let input = null;
-  if(openai){
-    const data = await aiRequest({
-      model: aiProviderModel(),
-      max_completion_tokens: 16000,
-      messages: [
-        { role: "system", content: AI_SYSTEM_PROMPT },
-        { role: "user", content }
-      ],
-      tools: [{ type: "function", function: {
-        name: AI_CARD_TOOL.name, description: AI_CARD_TOOL.description, parameters: AI_CARD_TOOL.input_schema
-      } }],
-      tool_choice: { type: "function", function: { name: AI_CARD_TOOL.name } }
-    });
-    const msg = data.choices && data.choices[0] && data.choices[0].message;
-    const tc = msg && msg.tool_calls && msg.tool_calls[0];
-    try { if(tc && tc.function) input = JSON.parse(tc.function.arguments); } catch(e){}
-  } else {
-    const data = await aiRequest({
-      model: aiProviderModel(),
-      max_tokens: 8000,
-      system: AI_SYSTEM_PROMPT,
-      messages: [{ role: "user", content }],
-      tools: [AI_CARD_TOOL],
-      tool_choice: { type: "tool", name: "lernkarten_speichern" }
-    });
-    const tu = (data.content || []).find(b => b.type === "tool_use");
-    if(tu) input = tu.input;
-  }
+  const input = await aiToolCall(content, AI_SYSTEM_PROMPT, AI_CARD_TOOL, aiProvider() === "openai" ? 16000 : 8000);
   if(!input || !Array.isArray(input.cards)) throw new Error("Die KI hat keine Karten geliefert. Bitte erneut versuchen.");
   return sanitizeAiResult(input);
 }
@@ -1945,6 +2093,12 @@ function openAiSettings(afterSave){
     else { settings.apiKey = k; settings.model = m; }
     saveSettings();
   };
+  // Nach dem Schließen die zuvor offene KI-Funktion (Import / Skript / Skizze) wieder anzeigen
+  const reopen = () => {
+    if(imp) renderImportModal();
+    else if(typeof scriptJob !== "undefined" && scriptJob) renderScriptModal();
+    else if(typeof sketchJob !== "undefined" && sketchJob) renderSketchModal();
+  };
   // Anbieter wechseln: Eingaben sichern, Dialog mit den Feldern des anderen Anbieters neu aufbauen
   ov.querySelectorAll(".ai-prov").forEach(b => b.onclick = () => {
     grab();
@@ -1955,15 +2109,15 @@ function openAiSettings(afterSave){
   ov.querySelector("#aiKeyShow").onchange = e => {
     ov.querySelector("#aiKeyInput").type = e.target.checked ? "text" : "password";
   };
-  // Wurde das Setup aus dem Import-Dialog geöffnet, kehren wir beim Schließen dorthin zurück
-  ov.querySelector(".modal-close").onclick = () => { closeModal(); if(imp) renderImportModal(); };
-  ov.addEventListener("click", e => { if(e.target === ov && imp) renderImportModal(); });
+  // Wurde das Setup aus einem anderen Dialog geöffnet, kehren wir beim Schließen dorthin zurück
+  ov.querySelector(".modal-close").onclick = () => { closeModal(); reopen(); };
+  ov.addEventListener("click", e => { if(e.target === ov) reopen(); });
   ov.querySelector("#aiSaveBtn").onclick = () => {
     grab();
     closeModal();
     toast(aiProviderKey() ? "KI-Einstellungen gespeichert" : "Gespeichert (kein Schlüssel hinterlegt)");
     if(afterSave && aiProviderKey()) afterSave();
-    else if(imp) renderImportModal();
+    else reopen();
   };
   ov.querySelector("#aiTestBtn").onclick = async () => {
     grab();
@@ -1983,6 +2137,8 @@ function openAiSettings(afterSave){
 let imp = null;
 
 function openImportModal(presetDocId){
+  if(typeof scriptJob !== "undefined") scriptJob = null;
+  if(typeof sketchJob !== "undefined") sketchJob = null;
   imp = {
     step: "input", mode: "files", files: [], text: "", hint: "", count: "auto",
     docId: presetDocId || (currentView.type === "doc" ? currentView.docId : (state.docs[0] && state.docs[0].id)),
@@ -2186,11 +2342,667 @@ function acceptImport(docId, title){
   navigate({ type:"doc", docId, flashBulletId: parent.id });
 }
 
+/* =====================================================================
+   „Neu erstellen"-Auswahl (Karten / Skript / Skizze)
+   ===================================================================== */
+function openCreateSheet(){
+  const ov = openModal(
+    '<div class="modal-head"><h2>➕ Neu erstellen</h2><button class="modal-close">✕</button></div>' +
+    '<div class="modal-body"><div class="action-list">' +
+      '<button id="acCards"><span class="ai-emoji">📷</span><span class="ai-txt">Karten aus Foto/PDF' +
+        '<span class="ai-sub">Skript fotografieren/hochladen – die KI macht Lernkarten daraus</span></span></button>' +
+      '<button id="acScript"><span class="ai-emoji">📝</span><span class="ai-txt">Skript zusammenfassen' +
+        '<span class="ai-sub">PDF/Fotos hochladen – KI fasst die wichtigsten Punkte zusammen</span></span></button>' +
+      '<button id="acSketch"><span class="ai-emoji">✏️</span><span class="ai-txt">KI-Skizze erstellen' +
+        '<span class="ai-sub">Beschriftete Skizze/Diagramm zeichnen lassen (z. B. Krankheitsbild)</span></span></button>' +
+    '</div></div>');
+  ov.querySelector("#acCards").onclick  = () => { closeModal(); openImportModal(); };
+  ov.querySelector("#acScript").onclick = () => { closeModal(); openScriptModal(); };
+  ov.querySelector("#acSketch").onclick = () => { closeModal(); openSketchModal(); };
+}
+
+/* =====================================================================
+   Mediathek-Ansicht: Skripte & Skizzen
+   ===================================================================== */
+function inlineMd(s){ return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
+function cleanText(s){ return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+function emptyBox(icon, h, sub, btnLabel, btnId){
+  return '<div class="done-box"><div class="big">' + icon + '</div><h2>' + esc(h) + '</h2>' +
+    '<p>' + esc(sub) + '</p>' +
+    '<p style="margin-top:18px"><button class="btn primary" id="' + btnId + '">' + esc(btnLabel) + '</button></p></div>';
+}
+function summaryHtml(summary){
+  if(!Array.isArray(summary) || !summary.length) return '<p class="section-sub">Keine Zusammenfassung vorhanden.</p>';
+  return summary.map(sec =>
+    (sec.h ? '<h3>' + inlineMd(sec.h) + '</h3>' : '') +
+    '<ul>' + (sec.points || []).map(p => '<li>' + inlineMd(p) + '</li>').join("") + '</ul>'
+  ).join("");
+}
+function scriptRowHtml(sc){
+  const n = (sc.files || []).length;
+  const kind = (sc.files || []).some(f => f.kind === "pdf") ? "📄 PDF" : "🖼️ " + n + " Foto(s)";
+  const cnt = (sc.summary || []).reduce((a, s) => a + ((s.points || []).length), 0);
+  return '<div class="lib-item" data-script="' + sc.id + '">' +
+    '<div class="licon">📄</div>' +
+    '<div class="lmain"><div class="lname">' + esc(sc.title) + '</div>' +
+      '<div class="lmeta">' + fmtDate(sc.createdAt) + ' · ' + kind + ' · ' + cnt + ' Kernpunkte</div></div>' +
+    '<div class="lgo">›</div></div>';
+}
+function sketchCellHtml(sk){
+  return '<div class="sketch-cell" data-sketch="' + sk.id + '">' +
+    '<div class="sthumb">' + imgHtml(sk.imgId, "") + '</div>' +
+    '<div class="scap">' + esc(sk.title || "Skizze") + '</div></div>';
+}
+function renderLibraryView(m){
+  const tab = currentView.tab === "sketches" ? "sketches" : "scripts";
+  let html = '<h1>📂 Mediathek</h1>' +
+    '<div class="lib-tabs">' +
+      '<button id="ltScripts" class="' + (tab === "scripts" ? "active" : "") + '">📄 Skripte (' + (state.scripts || []).length + ')</button>' +
+      '<button id="ltSketches" class="' + (tab === "sketches" ? "active" : "") + '">🖼️ Skizzen (' + (state.sketches || []).length + ')</button>' +
+    '</div>';
+  if(tab === "scripts"){
+    html += (state.scripts || []).length
+      ? '<div id="scriptList">' + state.scripts.map(scriptRowHtml).join("") +
+        '</div><div style="margin-top:14px"><button class="btn primary" id="addScriptBtn">➕ Skript hochladen</button></div>'
+      : emptyBox("📄", "Noch keine Skripte", "Lade ein Skript (PDF oder Fotos) hoch und lass dir die wichtigsten Punkte zusammenfassen.", "➕ Skript hochladen", "emptyScript");
+  } else {
+    html += (state.sketches || []).length
+      ? '<div class="sketch-grid" id="sketchGrid">' + state.sketches.map(sketchCellHtml).join("") +
+        '</div><div style="margin-top:14px"><button class="btn primary" id="addSketchBtn">➕ Skizze erstellen</button></div>'
+      : emptyBox("🖼️", "Noch keine Skizzen", "Lass dir eine beschriftete Skizze oder ein Diagramm von der KI zeichnen.", "➕ Skizze erstellen", "emptySketch");
+  }
+  m.innerHTML = html;
+  $("#ltScripts").onclick  = () => navigate({ type:"library", tab:"scripts" });
+  $("#ltSketches").onclick = () => navigate({ type:"library", tab:"sketches" });
+  if($("#addScriptBtn")) $("#addScriptBtn").onclick = openScriptModal;
+  if($("#emptyScript"))  $("#emptyScript").onclick  = openScriptModal;
+  if($("#addSketchBtn")) $("#addSketchBtn").onclick = openSketchModal;
+  if($("#emptySketch"))  $("#emptySketch").onclick  = openSketchModal;
+  if(tab === "scripts"){
+    m.querySelectorAll(".lib-item[data-script]").forEach(el =>
+      el.onclick = () => navigate({ type:"script", scriptId: el.dataset.script }));
+  } else {
+    m.querySelectorAll(".sketch-cell[data-sketch]").forEach(el =>
+      el.onclick = () => openSketchDetail(el.dataset.sketch));
+  }
+}
+
+/* =====================================================================
+   Funktion 1: Skripte – Zusammenfassen, ansehen, exportieren
+   ===================================================================== */
+const SCRIPT_SYSTEM_PROMPT =
+  "Du bist Experte für die Heilpraktiker-Prüfungsvorbereitung (Deutschland). Fasse das bereitgestellte " +
+  "Lernmaterial (Skript/Vorlesung) strukturiert und prüfungsorientiert zusammen. Regeln:\n" +
+  "- Sprache: Deutsch, Fachbegriffe korrekt verwenden.\n" +
+  "- Gliedere in sinnvolle Abschnitte mit knappen Überschriften.\n" +
+  "- Pro Abschnitt mehrere kurze, prägnante Kernpunkte (Stichpunkte), keine langen Fließtexte.\n" +
+  "- Erfasse alle prüfungsrelevanten Fakten: Definitionen, Leitsymptome, Zahlen/Grenzwerte, Paragraphen, Ursachen, Komplikationen.\n" +
+  "- Hebe besonders wichtige Begriffe mit **Sternchen-Fettung** hervor.\n" +
+  "- Erfinde nichts hinzu; gib nur wieder, was im Material steht.";
+const SCRIPT_SUMMARY_TOOL = {
+  name: "zusammenfassung_speichern",
+  description: "Speichert die strukturierte Zusammenfassung des Lernmaterials in der Lern-App.",
+  input_schema: {
+    type: "object",
+    properties: {
+      titel: { type: "string", description: "Kurzer, treffender Titel des Skripts (max. 60 Zeichen)" },
+      zusammenfassung: {
+        type: "array",
+        description: "Abschnitte der Zusammenfassung",
+        items: {
+          type: "object",
+          properties: {
+            ueberschrift: { type: "string", description: "Knappe Überschrift des Abschnitts" },
+            punkte: { type: "array", items: { type: "string" }, description: "Kurze Kernpunkte als Stichpunkte" }
+          },
+          required: ["ueberschrift", "punkte"]
+        }
+      }
+    },
+    required: ["titel", "zusammenfassung"]
+  }
+};
+async function aiGenerateSummary(files, text, hint){
+  const content = aiFileContent(files);
+  if(text && text.trim()) content.push({ type:"text", text: "Lernmaterial (eingefügter Text):\n\n" + text.trim() });
+  let task = "Fasse das bereitgestellte Lernmaterial strukturiert zusammen und speichere es mit dem Tool.";
+  if(hint && hint.trim()) task += "\nHinweis der Nutzerin/des Nutzers: " + hint.trim();
+  content.push({ type:"text", text: task });
+  const input = await aiToolCall(content, SCRIPT_SYSTEM_PROMPT, SCRIPT_SUMMARY_TOOL, aiProvider() === "openai" ? 16000 : 8000);
+  if(!input || !Array.isArray(input.zusammenfassung)) throw new Error("Die KI hat keine Zusammenfassung geliefert. Bitte erneut versuchen.");
+  const sections = input.zusammenfassung.map(s => ({
+    h: cleanText(s.ueberschrift),
+    points: (s.punkte || s.points || []).map(cleanText).filter(Boolean)
+  })).filter(s => s.h || s.points.length);
+  if(!sections.length) throw new Error("Die Zusammenfassung ist leer. Ist das Material gut lesbar?");
+  return { titel: cleanText(input.titel).slice(0, 80) || "Skript", sections };
+}
+
+let scriptJob = null;
+function openScriptModal(){
+  imp = null; sketchJob = null;
+  scriptJob = { step:"input", files:[], hint:"", error:"", busy:false, result:null };
+  renderScriptModal();
+}
+function renderScriptModal(){
+  if(!scriptJob) return;
+  let body = "", foot = "";
+  if(scriptJob.step === "input"){
+    body =
+      (scriptJob.error ? '<div class="err-box">' + esc(scriptJob.error) + '</div>' : '') +
+      '<div class="info-box">Lade dein Skript als <b>PDF</b> oder als <b>Fotos</b> der Seiten hoch. Die KI erstellt eine strukturierte Zusammenfassung der wichtigsten Punkte. Original und Zusammenfassung kannst du später ansehen und exportieren.</div>' +
+      '<div class="dropzone" id="scDrop"><span class="dz-big">📄</span><b>PDF oder Fotos wählen</b><br>Ein PDF oder mehrere Seiten-Fotos (auch fotografieren)</div>' +
+      '<input type="file" id="scFiles" accept="image/*,application/pdf" multiple hidden>' +
+      '<div class="file-list" id="scFileList"></div>' +
+      '<div class="field"><label for="scHint">Hinweis an die KI (optional)</label>' +
+        '<input type="text" id="scHint" placeholder="z. B. „Schwerpunkt auf Leitsymptomen“" value="' + esc(scriptJob.hint) + '"></div>';
+    foot =
+      '<button class="btn" id="scCfg">⚙️ KI-Setup</button>' +
+      '<button class="btn primary" id="scGo">✨ Zusammenfassen lassen</button>';
+  }
+  else if(scriptJob.step === "loading"){
+    body = '<div class="gen-loading"><div class="spinner"></div>' +
+      '<p><b>' + AI_PROVIDERS[aiProvider()].short + ' liest dein Skript…</b><br>erfasst die wichtigsten Punkte und gliedert sie.<br>Das dauert meist 20–60 Sekunden.</p></div>';
+    foot = '<button class="btn" id="scCancel">Abbrechen</button>';
+  }
+  else if(scriptJob.step === "preview"){
+    const r = scriptJob.result;
+    body =
+      '<div class="ok-box">✅ Zusammenfassung erstellt. Titel ggf. anpassen und speichern.</div>' +
+      '<div class="field"><label for="scTitle">Titel</label><input type="text" id="scTitle" value="' + esc(r.titel) + '"></div>' +
+      '<div class="summary" style="max-height:46vh;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:10px 14px">' +
+        summaryHtml(r.sections) + '</div>';
+    foot =
+      '<button class="btn" id="scBack">← Zurück</button>' +
+      '<button class="btn primary" id="scSave">💾 Speichern</button>';
+  }
+  const ov = openModal(
+    '<div class="modal-head"><h2>📝 Skript zusammenfassen</h2><button class="modal-close">✕</button></div>' +
+    '<div class="modal-body">' + body + '</div>' +
+    (foot ? '<div class="modal-foot">' + foot + '</div>' : ''));
+  if(scriptJob.step === "input") wireScriptInput(ov);
+  if(scriptJob.step === "loading") ov.querySelector("#scCancel").onclick = () => { scriptJob.cancelled = true; scriptJob = null; closeModal(); };
+  if(scriptJob.step === "preview") wireScriptPreview(ov);
+}
+function grabScriptInput(ov){ const h = ov.querySelector("#scHint"); if(h) scriptJob.hint = h.value; }
+function wireScriptInput(ov){
+  const dz = ov.querySelector("#scDrop"), fi = ov.querySelector("#scFiles");
+  dz.onclick = () => fi.click();
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove("drag"); addScriptFiles(ov, e.dataTransfer.files); };
+  fi.onchange = e => { addScriptFiles(ov, e.target.files); e.target.value = ""; };
+  renderScriptFileList(ov);
+  ov.querySelector("#scCfg").onclick = () => { grabScriptInput(ov); openAiSettings(() => renderScriptModal()); };
+  ov.querySelector("#scGo").onclick = () => startSummary(ov);
+}
+async function addScriptFiles(ov, fileList){
+  grabScriptInput(ov);
+  scriptJob.error = "";
+  for(const f of [...fileList]){
+    if(scriptJob.files.length >= 10){ scriptJob.error = "Maximal 10 Dateien pro Skript."; break; }
+    if(scriptJob.files.some(x => x.kind === "pdf") || (f.type === "application/pdf" && scriptJob.files.length)){
+      scriptJob.error = "Bitte entweder EIN PDF oder mehrere Fotos."; break;
+    }
+    try { scriptJob.files.push(await prepareFile(f)); }
+    catch(err){ scriptJob.error = err.message; break; }
+  }
+  renderScriptModal();
+}
+function renderScriptFileList(ov){
+  const list = ov.querySelector("#scFileList");
+  if(!list) return;
+  list.innerHTML = scriptJob.files.map((f, i) =>
+    '<div class="file-row">' +
+      (f.thumb ? '<img src="' + f.thumb + '" alt="">' : '<div class="ficon">' + (f.kind === "pdf" ? "📄" : "🖼️") + '</div>') +
+      '<span class="fname">' + esc(f.name) + '</span><span class="fsize">' + fmtSize(f.size) + '</span>' +
+      '<button class="fdel" data-i="' + i + '" title="Entfernen">✕</button>' +
+    '</div>').join("");
+  list.querySelectorAll(".fdel").forEach(b => b.onclick = () => { scriptJob.files.splice(Number(b.dataset.i), 1); renderScriptModal(); });
+}
+async function startSummary(ov){
+  grabScriptInput(ov);
+  if(!scriptJob.files.length){ scriptJob.error = "Bitte zuerst ein PDF oder Fotos auswählen."; renderScriptModal(); return; }
+  if(!aiProviderKey()){ openAiSettings(() => renderScriptModal()); return; }
+  if(scriptJob.busy) return;
+  scriptJob.busy = true; scriptJob.step = "loading"; scriptJob.error = "";
+  renderScriptModal();
+  const run = scriptJob;
+  try {
+    const result = await aiGenerateSummary(scriptJob.files, "", scriptJob.hint);
+    if(scriptJob !== run || run.cancelled) return;
+    run.busy = false; run.result = result; run.step = "preview";
+  } catch(err){
+    if(scriptJob !== run || run.cancelled) return;
+    run.busy = false; run.error = err.message || String(err); run.step = "input";
+  }
+  renderScriptModal();
+}
+function wireScriptPreview(ov){
+  ov.querySelector("#scBack").onclick = () => { scriptJob.step = "input"; renderScriptModal(); };
+  ov.querySelector("#scSave").onclick = () => {
+    const title = ov.querySelector("#scTitle").value.trim() || scriptJob.result.titel || "Skript";
+    saveScript(title);
+  };
+}
+async function saveScript(title){
+  const job = scriptJob;
+  if(!job || !job.result) return;
+  const fileMeta = [];
+  for(const f of job.files){
+    const fid = uid();
+    const dataUrl = (f.kind === "pdf" ? "data:application/pdf;base64," : "data:" + f.mediaType + ";base64,") + f.base64;
+    try { await filePut(fid, dataUrl); }
+    catch(e){ console.error(e); toast("Ein Original konnte nicht gespeichert werden"); }
+    fileMeta.push({ id: fid, name: f.name, kind: f.kind, mediaType: f.mediaType, size: f.size });
+  }
+  const sc = { id: uid(), title: title.slice(0, 80), createdAt: todayStr(), files: fileMeta, summary: job.result.sections };
+  state.scripts.unshift(sc);
+  save(true);
+  scriptJob = null;
+  closeModal();
+  toast("Skript gespeichert 📄");
+  navigate({ type:"script", scriptId: sc.id });
+}
+
+/* ----- Skript-Detailansicht ----- */
+function renderScriptDetail(m){
+  const sc = (state.scripts || []).find(s => s.id === currentView.scriptId);
+  if(!sc){ navigate({ type:"library", tab:"scripts" }); return; }
+  m.innerHTML =
+    '<div class="crumbs"><span class="crumb" id="bkScripts">📂 Mediathek › Skripte</span></div>' +
+    '<h1 class="doc-title" style="margin-bottom:4px">📄 ' + esc(sc.title) + '</h1>' +
+    '<p class="section-sub" style="margin-bottom:14px">' + fmtDate(sc.createdAt) + ' · ' + (sc.files || []).length + ' Originaldatei(en)</p>' +
+    '<div class="doc-toolbar">' +
+      '<button class="btn" id="scOrig">📄 Original ansehen</button>' +
+      '<button class="btn" id="scMakeCards">🃏 Karten daraus</button>' +
+      '<button class="btn" id="scExport">⬇️ Zusammenfassung exportieren</button>' +
+      '<button class="btn danger" id="scDel">🗑️ Löschen</button>' +
+    '</div>' +
+    '<h2 class="section" style="margin-top:8px">Zusammenfassung</h2>' +
+    '<div class="summary">' + summaryHtml(sc.summary) + '</div>';
+  $("#bkScripts").onclick  = () => navigate({ type:"library", tab:"scripts" });
+  $("#scOrig").onclick     = () => viewScriptOriginal(sc.id);
+  $("#scMakeCards").onclick = () => cardsFromScript(sc.id);
+  $("#scExport").onclick   = () => exportScript(sc.id);
+  $("#scDel").onclick      = () => deleteScript(sc.id);
+}
+async function viewScriptOriginal(scriptId){
+  const sc = (state.scripts || []).find(s => s.id === scriptId);
+  if(!sc) return;
+  const ov = openModal(
+    '<div class="modal-head"><h2>📄 Original: ' + esc(sc.title) + '</h2><button class="modal-close">✕</button></div>' +
+    '<div class="modal-body" id="origBody"><div class="gen-loading"><div class="spinner"></div><p>Lade Original…</p></div></div>' +
+    '<div class="modal-foot"><button class="btn" id="origDl">⬇️ Original herunterladen</button></div>');
+  const body = ov.querySelector("#origBody");
+  try {
+    const datas = [];
+    for(const f of (sc.files || [])){ datas.push({ f, data: await fileGet(f.id) }); }
+    const pdf = datas.find(d => d.f.kind === "pdf" && d.data);
+    if(pdf){
+      body.innerHTML = '<iframe class="orig-pdf" src="' + pdf.data + '"></iframe>' +
+        '<p class="fhint" style="margin-top:8px">Falls das PDF hier nicht angezeigt wird (v. a. am Smartphone), nutze „Original herunterladen".</p>';
+    } else {
+      const imgs = datas.filter(d => d.data);
+      body.innerHTML = imgs.length
+        ? '<div class="orig-gallery">' + imgs.map(d => '<img src="' + d.data + '" alt="' + esc(d.f.name) + '">').join("") + '</div>'
+        : '<div class="info-box">Die Originaldateien sind nicht (mehr) verfügbar.</div>';
+      body.querySelectorAll("img").forEach(im => im.onclick = () => openLightbox(im.src));
+    }
+    ov.querySelector("#origDl").onclick = () => datas.forEach((d, i) => {
+      if(!d.data) return;
+      const a = document.createElement("a");
+      a.href = d.data;
+      a.download = d.f.name || (sc.title + "-" + (i + 1) + (d.f.kind === "pdf" ? ".pdf" : ".jpg"));
+      a.click();
+    });
+  } catch(e){ console.error(e); body.innerHTML = '<div class="err-box">Original konnte nicht geladen werden.</div>'; }
+}
+function summaryToMarkdown(sc){
+  let md = "# " + sc.title + "\n\n_" + fmtDate(sc.createdAt) + " · HP-Lernkartei_\n\n";
+  (sc.summary || []).forEach(sec => {
+    if(sec.h) md += "## " + sec.h + "\n\n";
+    (sec.points || []).forEach(p => md += "- " + p + "\n");
+    md += "\n";
+  });
+  return md;
+}
+function safeFileName(s){ return String(s || "").replace(/[^\wäöüÄÖÜß \-]+/g, "").trim().slice(0, 40) || "export"; }
+function exportScript(scriptId){
+  const sc = (state.scripts || []).find(s => s.id === scriptId);
+  if(!sc) return;
+  const blob = new Blob([summaryToMarkdown(sc)], { type:"text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Zusammenfassung-" + safeFileName(sc.title) + ".md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Zusammenfassung als .md exportiert ⬇️");
+}
+async function cardsFromScript(scriptId){
+  const sc = (state.scripts || []).find(s => s.id === scriptId);
+  if(!sc) return;
+  const files = [];
+  for(const f of (sc.files || [])){
+    const data = await fileGet(f.id);
+    if(!data) continue;
+    files.push({ name: f.name, kind: f.kind, mediaType: f.mediaType,
+      base64: String(data).split(",")[1], size: f.size, thumb: f.kind === "image" ? data : null });
+  }
+  if(!files.length){ toast("Originaldateien nicht verfügbar"); return; }
+  openImportModal(state.docs[0] && state.docs[0].id);
+  imp.files = files;
+  renderImportModal();
+}
+async function deleteScript(scriptId){
+  const sc = (state.scripts || []).find(s => s.id === scriptId);
+  if(!sc) return;
+  if(!confirm('Skript „' + sc.title + '" mit Zusammenfassung und Original wirklich löschen?')) return;
+  for(const f of (sc.files || [])) await fileDelete(f.id);
+  state.scripts = state.scripts.filter(s => s.id !== scriptId);
+  save(true);
+  navigate({ type:"library", tab:"scripts" });
+}
+
+/* =====================================================================
+   Funktion 2: KI-Skizzen (SVG) – erstellen, Galerie, als Karte, exportieren
+   ===================================================================== */
+const SKETCH_SYSTEM_PROMPT =
+  "Du erstellst lehrreiche, beschriftete Skizzen als SVG für die Heilpraktiker-Ausbildung. Anforderungen:\n" +
+  "- Gib ein vollständiges, eigenständiges <svg>-Element mit viewBox aus (z. B. viewBox=\"0 0 800 600\"), ohne <script> und ohne externe Verweise.\n" +
+  "- Heller, neutraler Hintergrund; klare Linien; gut lesbare Schrift (font-family sans-serif, ausreichend große Schrift).\n" +
+  "- Deutsche Beschriftungen mit Verbindungslinien an den richtigen Stellen.\n" +
+  "- Inhaltlich korrekt und schematisch (kein Fotorealismus). Lieber klar und gut beschriftet als überladen.\n" +
+  "- Krankheitsbild: Körperumriss bzw. betroffenes Organ + beschriftete Leitsymptome.\n" +
+  "- Ablauf: Fluss-/Schemadiagramm mit Pfeilen und kurzen Beschriftungen.\n" +
+  "- Erfinde keine falschen Fakten.";
+const SKETCH_TOOL = {
+  name: "skizze_speichern",
+  description: "Speichert die erstellte beschriftete SVG-Skizze in der Lern-App.",
+  input_schema: {
+    type: "object",
+    properties: {
+      titel: { type: "string", description: "Kurzer Titel der Skizze (max. 60 Zeichen)" },
+      svg: { type: "string", description: "Vollständiges, eigenständiges SVG-Markup mit viewBox, ohne <script>." },
+      erklaerung: { type: "string", description: "Kurze Erklärung – wird als Kartenrückseite vorgeschlagen." }
+    },
+    required: ["titel", "svg"]
+  }
+};
+/* SVG der KI bereinigen: per DOMParser parsen, nur sichere zeichnende Elemente zulassen
+   und alle Event-Handler/gefährlichen Verweise entfernen. So ist die exportierte .svg-Datei
+   sicher; in der App wird zusätzlich nur passiv über <img> gerendert. */
+function sanitizeSvg(raw){
+  let s = String(raw || "").trim();
+  s = s.replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/, "").trim();
+  const m = s.match(/<svg[\s\S]*<\/svg>/i);
+  if(!m) return "";
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  // xlink-Namensraum ergänzen, falls genutzt aber nicht deklariert (sonst scheitert das XML-Parsen legitimer SVGs)
+  let src = m[0];
+  if(/xlink:/i.test(src) && !/xmlns:xlink\s*=/.test(src)){
+    src = src.replace(/<svg/i, '<svg xmlns:xlink="http://www.w3.org/1999/xlink"');
+  }
+  let doc;
+  try { doc = new DOMParser().parseFromString(src, "image/svg+xml"); }
+  catch(e){ return ""; }
+  if(!doc || doc.getElementsByTagName("parsererror").length) return "";
+  const svg = doc.documentElement;
+  if(!svg || svg.tagName.toLowerCase() !== "svg") return "";
+  const ALLOWED = new Set(["svg","g","path","rect","circle","ellipse","line","polyline",
+    "polygon","text","tspan","textpath","defs","lineargradient","radialgradient","stop",
+    "marker","clippath","mask","pattern","symbol","style","title","desc"]);
+  const cleanAttrs = el => {
+    [...el.attributes].forEach(a => {
+      const n = a.name.toLowerCase();
+      if(n.startsWith("on")) el.removeAttribute(a.name);
+      else if((n === "href" || n.endsWith(":href")) && /^\s*(javascript|data):/i.test(a.value)) el.removeAttribute(a.name);
+    });
+  };
+  const walk = el => {
+    cleanAttrs(el);
+    [...el.children].forEach(child => {
+      const tag = child.tagName.toLowerCase();
+      if(!ALLOWED.has(tag)){ child.remove(); return; }            // script, a, use, image, foreignObject, animate, … entfernen
+      if(tag === "style") child.textContent = String(child.textContent || "")
+        .replace(/@import|expression\s*\(|javascript:|behavior\s*:/gi, "/*x*/");
+      walk(child);
+    });
+  };
+  walk(svg);
+  if(!svg.getAttribute("xmlns")) svg.setAttribute("xmlns", SVG_NS);
+  if(!svg.getAttribute("viewBox")){
+    const w = parseFloat(svg.getAttribute("width")) || 800;
+    const h = parseFloat(svg.getAttribute("height")) || 600;
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  }
+  // Heller Hintergrund als erstes Kind – damit die Skizze auch im Dunkelmodus lesbar ist
+  const bg = doc.createElementNS(SVG_NS, "rect");
+  bg.setAttribute("x", "0"); bg.setAttribute("y", "0");
+  bg.setAttribute("width", "100%"); bg.setAttribute("height", "100%");
+  bg.setAttribute("fill", "#ffffff");
+  if(svg.firstChild) svg.insertBefore(bg, svg.firstChild); else svg.appendChild(bg);
+  return new XMLSerializer().serializeToString(svg);
+}
+function svgToDataUrl(svg){ return "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg))); }
+function svgFromDataUrl(dataUrl){
+  try { return decodeURIComponent(escape(atob(String(dataUrl).split(",")[1]))); } catch(e){ return null; }
+}
+async function aiGenerateSketch(prompt, kind){
+  const kindHint = {
+    krankheitsbild: "Erstelle ein Krankheitsbild: Körperumriss bzw. betroffenes Organ mit beschrifteten Leitsymptomen.",
+    ablauf: "Erstelle ein Ablauf-/Flussdiagramm der beschriebenen Körperfunktion mit Pfeilen und kurzen Labels.",
+    schema: "Erstelle ein beschriftetes Schema/Diagramm zum Thema.",
+    frei: "Erstelle eine passende, beschriftete Lern-Skizze zum Thema."
+  }[kind] || "Erstelle eine passende, beschriftete Lern-Skizze zum Thema.";
+  const task = kindHint + "\n\nThema/Beschreibung: " + prompt.trim() +
+    "\n\nGib das Ergebnis über das Tool zurück (vollständiges SVG mit viewBox).";
+  const input = await aiToolCall([{ type:"text", text: task }], SKETCH_SYSTEM_PROMPT, SKETCH_TOOL, aiProvider() === "openai" ? 16000 : 8000);
+  if(!input || !input.svg) throw new Error("Die KI hat keine Skizze geliefert. Bitte erneut versuchen oder die Beschreibung anpassen.");
+  const svg = sanitizeSvg(input.svg);
+  if(!svg) throw new Error("Die erzeugte Skizze war ungültig (kein gültiges SVG). Bitte erneut versuchen.");
+  return { titel: cleanText(input.titel).slice(0, 80) || "Skizze", svg, erklaerung: cleanText(input.erklaerung) };
+}
+
+let sketchJob = null;
+function openSketchModal(){
+  imp = null; scriptJob = null;
+  sketchJob = { step:"input", prompt:"", kind:"krankheitsbild", docId: (state.docs[0] && state.docs[0].id), error:"", busy:false, result:null };
+  renderSketchModal();
+}
+function renderSketchModal(){
+  if(!sketchJob) return;
+  let body = "", foot = "";
+  if(sketchJob.step === "input"){
+    const kinds = [
+      ["krankheitsbild", "🧍 Krankheitsbild (Symptome am Körper)"],
+      ["ablauf",         "🔄 Ablauf/Prozess (Flussdiagramm)"],
+      ["schema",         "📐 Schema/Aufbau"],
+      ["frei",           "✏️ Frei (KI entscheidet)"]
+    ];
+    body =
+      (sketchJob.error ? '<div class="err-box">' + esc(sketchJob.error) + '</div>' : '') +
+      '<div class="info-box">Beschreibe, was die Skizze zeigen soll. Die KI zeichnet eine beschriftete Vektorgrafik (kein Foto). Je konkreter die Beschreibung, desto besser.</div>' +
+      '<div class="field"><label for="skKind">Art der Skizze</label><select id="skKind">' +
+        kinds.map(([v, l]) => '<option value="' + v + '"' + (sketchJob.kind === v ? " selected" : "") + '>' + l + '</option>').join("") +
+      '</select></div>' +
+      '<div class="field"><label for="skPrompt">Was soll gezeigt werden?</label>' +
+        '<textarea id="skPrompt" rows="4" placeholder="z. B. „Leitsymptome der Hypothyreose am Körperumriss markiert“ oder „Ablauf der Blutgerinnung – primäre und sekundäre Hämostase“">' + esc(sketchJob.prompt) + '</textarea></div>';
+    foot =
+      '<button class="btn" id="skCfg">⚙️ KI-Setup</button>' +
+      '<button class="btn primary" id="skGo">✨ Skizze zeichnen lassen</button>';
+  }
+  else if(sketchJob.step === "loading"){
+    body = '<div class="gen-loading"><div class="spinner"></div>' +
+      '<p><b>' + AI_PROVIDERS[aiProvider()].short + ' zeichnet deine Skizze…</b><br>erstellt eine beschriftete Vektorgrafik.<br>Das dauert meist 20–60 Sekunden.</p></div>';
+    foot = '<button class="btn" id="skCancel">Abbrechen</button>';
+  }
+  else if(sketchJob.step === "preview"){
+    const r = sketchJob.result;
+    body =
+      '<div class="ok-box">✅ Skizze erstellt. In die Galerie speichern – optional zusätzlich als Lernkarte.</div>' +
+      '<div class="field"><label for="skTitle">Titel</label><input type="text" id="skTitle" value="' + esc(r.titel) + '"></div>' +
+      '<div class="svg-canvas"><img src="' + svgToDataUrl(r.svg) + '" alt="Skizze"></div>' +
+      '<div class="field"><label for="skExpl">Erklärung (Kartenrückseite, optional)</label>' +
+        '<textarea id="skExpl" rows="3" placeholder="Kurze Erklärung für die Kartenrückseite…">' + esc(r.erklaerung || "") + '</textarea></div>' +
+      '<div class="field"><label style="display:inline;font-weight:400"><input type="checkbox" id="skAsCard"> Auch als Lernkarte verwenden</label></div>' +
+      '<div class="field" id="skDocWrap" style="display:none"><label for="skDoc">In welches Fach?</label><select id="skDoc">' + docOptions(sketchJob.docId) + '</select></div>';
+    foot =
+      '<button class="btn" id="skRetry">🔄 Neu zeichnen</button>' +
+      '<button class="btn primary" id="skSave">💾 Speichern</button>';
+  }
+  const ov = openModal(
+    '<div class="modal-head"><h2>✏️ KI-Skizze erstellen</h2><button class="modal-close">✕</button></div>' +
+    '<div class="modal-body">' + body + '</div>' +
+    (foot ? '<div class="modal-foot">' + foot + '</div>' : ''));
+  if(sketchJob.step === "input") wireSketchInput(ov);
+  if(sketchJob.step === "loading") ov.querySelector("#skCancel").onclick = () => { sketchJob.cancelled = true; sketchJob = null; closeModal(); };
+  if(sketchJob.step === "preview") wireSketchPreview(ov);
+}
+function grabSketchInput(ov){
+  const p = ov.querySelector("#skPrompt"); if(p) sketchJob.prompt = p.value;
+  const k = ov.querySelector("#skKind");   if(k) sketchJob.kind = k.value;
+}
+function wireSketchInput(ov){
+  ov.querySelector("#skCfg").onclick = () => { grabSketchInput(ov); openAiSettings(() => renderSketchModal()); };
+  ov.querySelector("#skGo").onclick = () => startSketch(ov);
+}
+async function startSketch(ov){
+  grabSketchInput(ov);
+  if(sketchJob.prompt.trim().length < 4){ sketchJob.error = "Bitte kurz beschreiben, was die Skizze zeigen soll."; renderSketchModal(); return; }
+  if(!aiProviderKey()){ openAiSettings(() => renderSketchModal()); return; }
+  if(sketchJob.busy) return;
+  sketchJob.busy = true; sketchJob.step = "loading"; sketchJob.error = "";
+  renderSketchModal();
+  const run = sketchJob;
+  try {
+    const result = await aiGenerateSketch(sketchJob.prompt, sketchJob.kind);
+    if(sketchJob !== run || run.cancelled) return;
+    run.busy = false; run.result = result; run.step = "preview";
+  } catch(err){
+    if(sketchJob !== run || run.cancelled) return;
+    run.busy = false; run.error = err.message || String(err); run.step = "input";
+  }
+  renderSketchModal();
+}
+function wireSketchPreview(ov){
+  const cb = ov.querySelector("#skAsCard"), wrap = ov.querySelector("#skDocWrap");
+  cb.onchange = () => { wrap.style.display = cb.checked ? "" : "none"; };
+  ov.querySelector("#skRetry").onclick = () => { sketchJob.step = "input"; renderSketchModal(); };
+  ov.querySelector("#skSave").onclick = () => {
+    const title = ov.querySelector("#skTitle").value.trim() || sketchJob.result.titel || "Skizze";
+    const expl = (ov.querySelector("#skExpl").value || "").trim();
+    const docSel = ov.querySelector("#skDoc");
+    saveSketch(title, expl, cb.checked, docSel ? docSel.value : null);
+  };
+}
+async function saveSketch(title, expl, asCard, docId){
+  const job = sketchJob;
+  if(!job || !job.result) return;
+  const imgId = uid();
+  try { await imgPut(imgId, svgToDataUrl(job.result.svg)); }
+  catch(e){ console.error(e); toast("Skizze konnte nicht gespeichert werden"); return; }
+  const sk = { id: uid(), imgId, title: title.slice(0, 80), prompt: job.prompt, erklaerung: expl, createdAt: todayStr(), cardDocId: null };
+  if(asCard && docId){
+    const doc = getDoc(docId);
+    if(doc){
+      const back = cleanCardField(expl) || title;
+      doc.bullets.push(B("[[img:" + imgId + "]] >> " + back));
+      sk.cardDocId = docId;
+    }
+  }
+  state.sketches.unshift(sk);
+  save(true);
+  sketchJob = null;
+  closeModal();
+  toast(sk.cardDocId ? "Skizze gespeichert & als Karte angelegt 🎉" : "Skizze in Galerie gespeichert 🖼️");
+  navigate({ type:"library", tab:"sketches" });
+}
+function openSketchDetail(sketchId){
+  const sk = (state.sketches || []).find(s => s.id === sketchId);
+  if(!sk) return;
+  const ov = openModal(
+    '<div class="modal-head"><h2>🖼️ ' + esc(sk.title || "Skizze") + '</h2><button class="modal-close">✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="svg-canvas">' + imgHtml(sk.imgId, "") + '</div>' +
+      (sk.erklaerung ? '<div class="info-box">' + esc(sk.erklaerung) + '</div>' : '') +
+      '<p class="section-sub">' + fmtDate(sk.createdAt) + (sk.cardDocId ? ' · ✅ als Lernkarte angelegt' : '') + '</p>' +
+    '</div>' +
+    '<div class="modal-foot">' +
+      (sk.cardDocId ? '' : '<button class="btn" id="skdCard">🃏 Als Lernkarte</button>') +
+      '<button class="btn" id="skdExport">⬇️ SVG</button>' +
+      '<button class="btn danger" id="skdDel">🗑️ Löschen</button>' +
+    '</div>');
+  if(ov.querySelector("#skdCard")) ov.querySelector("#skdCard").onclick = () => { closeModal(); makeSketchCard(sk.id); };
+  ov.querySelector("#skdExport").onclick = () => exportSketch(sk.id);
+  ov.querySelector("#skdDel").onclick = () => deleteSketch(sk.id);
+}
+function makeSketchCard(sketchId){
+  const sk = (state.sketches || []).find(s => s.id === sketchId);
+  if(!sk) return;
+  const ov = openModal(
+    '<div class="modal-head"><h2>🃏 Als Lernkarte</h2><button class="modal-close">✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="field"><label for="mkDoc">In welches Fach?</label><select id="mkDoc">' + docOptions(state.docs[0] && state.docs[0].id) + '</select></div>' +
+      '<div class="field"><label for="mkBack">Rückseite (Erklärung)</label><textarea id="mkBack" rows="3">' + esc(sk.erklaerung || sk.title || "") + '</textarea></div>' +
+    '</div>' +
+    '<div class="modal-foot"><button class="btn primary" id="mkOk">Karte anlegen</button></div>');
+  ov.querySelector("#mkOk").onclick = () => {
+    const doc = getDoc(ov.querySelector("#mkDoc").value);
+    if(!doc){ toast("Fach nicht gefunden"); return; }
+    const back = cleanCardField(ov.querySelector("#mkBack").value) || sk.title || "Skizze";
+    doc.bullets.push(B("[[img:" + sk.imgId + "]] >> " + back));
+    sk.cardDocId = doc.id;
+    save(true);
+    closeModal();
+    toast("Als Lernkarte angelegt 🃏");
+    navigate({ type:"doc", docId: doc.id });
+  };
+}
+function exportSketch(sketchId){
+  const sk = (state.sketches || []).find(s => s.id === sketchId);
+  if(!sk) return;
+  const dataUrl = imgCache.get(sk.imgId);
+  if(!dataUrl){ toast("Skizze nicht verfügbar"); return; }
+  const svg = svgFromDataUrl(dataUrl);
+  const blob = svg ? new Blob([svg], { type:"image/svg+xml" }) : null;
+  const a = document.createElement("a");
+  a.href = blob ? URL.createObjectURL(blob) : dataUrl;
+  a.download = "Skizze-" + safeFileName(sk.title) + ".svg";
+  a.click();
+  if(blob) URL.revokeObjectURL(a.href);
+  toast("Skizze exportiert ⬇️");
+}
+async function deleteSketch(sketchId){
+  const sk = (state.sketches || []).find(s => s.id === sketchId);
+  if(!sk) return;
+  const asCard = sk.cardDocId && imgUsedInBullets(sk.imgId);
+  if(!confirm('Skizze „' + (sk.title || "") + '" aus der Galerie löschen?' + (asCard ? "\n(Eine bereits angelegte Lernkarte bleibt bestehen.)" : ""))) return;
+  state.sketches = state.sketches.filter(s => s.id !== sketchId);
+  save(true);
+  closeModal();
+  gcImages();
+  navigate({ type:"library", tab:"sketches" });
+}
+function imgUsedInBullets(imgId){
+  let found = false;
+  state.docs.forEach(doc => {
+    const walk = arr => arr.forEach(b => {
+      if(String(b.text || "").includes("[[img:" + imgId + "]]")) found = true;
+      walk(b.children);
+    });
+    walk(doc.bullets);
+  });
+  return found;
+}
+
 /* ---------------- Navigation & Init ---------------- */
 $("#navReview").onclick = () => navigate({ type:"review" });
 $("#navCards").onclick  = () => navigate({ type:"cards" });
+$("#navScripts").onclick = () => navigate({ type:"library", tab:"scripts" });
+$("#navSketches").onclick = () => navigate({ type:"library", tab:"sketches" });
 $("#navStats").onclick  = () => navigate({ type:"stats" });
-$("#navImport").onclick = () => { closeSidebar(); openImportModal(); };
+$("#navCreate").onclick = () => { closeSidebar(); openCreateSheet(); };
 $("#aiSettingsBtn").onclick = () => { closeSidebar(); openAiSettings(); };
 $("#themeBtn").onclick = cycleTheme;
 $("#themeBtnTop").onclick = cycleTheme;
@@ -2211,6 +3023,7 @@ loadImagesToCache().then(() => {
   if(firstRun) navigate({ type:"doc", docId: state.docs[0].id });
   else navigate({ type:"review" });
   gcImages();
+  gcFiles();
 });
 
 /* ---------------- PWA: Offline, Installation & dauerhafter Speicher ---------------- */
